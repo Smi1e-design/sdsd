@@ -1,0 +1,11 @@
+{
+  "name": "Maza",
+  "short_name": "Maza",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#13222c",
+  "theme_color": "#13222c",
+  "description": "Food discovery, bookings, and local gastronomy ecosystem for Tajikistan.",
+  "icons": []
+}
+

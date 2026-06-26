@@ -1,0 +1,192 @@
+@page "/users"
+@page "/import-export"
+@inject Maza.Admin.Services.CatalogApiClient Api
+@using Maza.Admin.Models
+@using Microsoft.AspNetCore.Components.Forms
+
+<PageTitle>Import & Export</PageTitle>
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Import / export</p>
+        <h1>Data operations</h1>
+        <p class="page-subtitle">Bulk ingest JSON payloads, download current catalog snapshots, and inspect recent operational activity.</p>
+    </div>
+</div>
+
+<div class="hero-grid hero-grid-tight">
+    <section class="surface-card hero-panel">
+        <p class="eyebrow">Export</p>
+        <h2>Download the catalog in three formats</h2>
+        <p>Use JSON for engineering handoff, CSV for analysis, and XLSX for manual operations teams.</p>
+        <div class="button-row">
+            <a class="btn btn-primary" href="@Api.GetExportUrl("json")" target="_blank">JSON</a>
+            <a class="btn btn-primary" href="@Api.GetExportUrl("csv")" target="_blank">CSV</a>
+            <a class="btn btn-primary" href="@Api.GetExportUrl("xlsx")" target="_blank">XLSX</a>
+        </div>
+    </section>
+
+    <section class="surface-card hero-panel hero-panel-accent">
+        <p class="eyebrow">Import</p>
+        <h2>Source-backed JSON ingestion</h2>
+        <p>Restaurants, contact fields, menu categories, prices, and source URLs can be imported in one batch.</p>
+    </section>
+</div>
+
+<div class="admin-grid">
+    <section class="surface-card">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Importer</p>
+                <h2>Paste JSON payload</h2>
+            </div>
+        </div>
+
+        <label class="field-block">
+            <span class="form-label">Bulk JSON payload</span>
+            <textarea class="form-textarea" @bind="_jsonPayload"></textarea>
+        </label>
+
+        <label class="field-block mt-3">
+            <span class="form-label">Or load a JSON file</span>
+            <InputFile OnChange="LoadJsonFileAsync" accept=".json,application/json" />
+        </label>
+
+        <label class="checkbox-row mt-3">
+            <input type="checkbox" @bind="_overwriteExisting" />
+            <span>Overwrite existing restaurants with the same slug</span>
+        </label>
+
+        <div class="button-row">
+            <button class="btn btn-primary" @onclick="ImportAsync" disabled="@_isImporting">
+                @(_isImporting ? "Importing..." : "Run import")
+            </button>
+        </div>
+
+        @if (_result is not null)
+        {
+            <div class="stats-grid mt-4">
+                <div class="surface-subcard stat-card">
+                    <span>Imported restaurants</span>
+                    <strong>@_result.ImportedRestaurants</strong>
+                </div>
+                <div class="surface-subcard stat-card">
+                    <span>Imported menu items</span>
+                    <strong>@_result.ImportedMenuItems</strong>
+                </div>
+                <div class="surface-subcard stat-card">
+                    <span>Updated restaurants</span>
+                    <strong>@_result.UpdatedRestaurants</strong>
+                </div>
+                <div class="surface-subcard stat-card">
+                    <span>Flagged for review</span>
+                    <strong>@_result.FlaggedForReview</strong>
+                </div>
+            </div>
+            <p class="mt-3">@_result.Message</p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(_errorMessage))
+        {
+            <div class="state-card state-error mt-4">
+                <h2>Import failed</h2>
+                <p>@_errorMessage</p>
+            </div>
+        }
+    </section>
+
+    <section class="surface-card">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Operations</p>
+                <h2>Recent history</h2>
+            </div>
+            <button class="btn btn-ghost" @onclick="LoadOperationsAsync">Refresh</button>
+        </div>
+
+        @if (_operations.Count == 0)
+        {
+            <div class="empty-inline">
+                <p>No import or export history is available yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="timeline">
+                @foreach (var operation in _operations)
+                {
+                    <article class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div>
+                            <div class="timeline-topline">
+                                <strong>@operation.OperationType</strong>
+                                <span class="status-pill">@operation.Status</span>
+                            </div>
+                            <p>@operation.Message</p>
+                            <small>@operation.CreatedAt.ToString("yyyy-MM-dd HH:mm") · @operation.RestaurantsAffected restaurants · @operation.MenuItemsAffected menu items</small>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private string _jsonPayload = string.Empty;
+    private bool _overwriteExisting;
+    private ImportResultModel? _result;
+    private List<OperationSnapshotModel> _operations = [];
+    private bool _isImporting;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadOperationsAsync();
+    }
+
+    private async Task ImportAsync()
+    {
+        _isImporting = true;
+        _errorMessage = null;
+
+        try
+        {
+            _result = await Api.ImportRestaurantsJsonAsync(new ImportRestaurantsJsonRequest
+            {
+                Json = _jsonPayload,
+                OverwriteExisting = _overwriteExisting
+            });
+
+            await LoadOperationsAsync();
+        }
+        catch (Exception exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        finally
+        {
+            _isImporting = false;
+        }
+    }
+
+    private async Task LoadOperationsAsync()
+    {
+        try
+        {
+            _operations = await Api.GetOperationsAsync();
+        }
+        catch
+        {
+            _operations = [];
+        }
+    }
+
+    private async Task LoadJsonFileAsync(InputFileChangeEventArgs eventArgs)
+    {
+        var file = eventArgs.File;
+        await using var stream = file.OpenReadStream(maxAllowedSize: 10_000_000);
+        using var reader = new StreamReader(stream);
+        _jsonPayload = await reader.ReadToEndAsync();
+    }
+}

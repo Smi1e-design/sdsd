@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  background: #091018;
+  color: #f7f2e9;
+}
+
+.dark {
+  color-scheme: dark;
+  background: #0d1720;
+  color: #f8f4ed;
+}
+
+body {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  background: inherit;
+  color: inherit;
+  min-width: 320px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+.map-marker {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #f7f2e9;
+  border-radius: 999px;
+  background: #d79a2b;
+  box-shadow: 0 0 0 6px rgba(215, 154, 43, 0.18);
+  cursor: pointer;
+}
+
+.map-user-marker {
+  width: 16px;
+  height: 16px;
+  border: 3px solid white;
+  border-radius: 999px;
+  background: #45b7ff;
+  box-shadow: 0 0 0 8px rgba(69, 183, 255, 0.18);
+}
+
+.map-popup {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 10rem;
+}
+
+.map-popup strong {
+  color: #101821;
+}
+
+.map-popup span {
+  color: #4b5563;
+  font-size: 0.85rem;
+}
+
+.maplibregl-popup-content {
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  font-family: "Manrope", sans-serif;
+}
+
+.maplibregl-ctrl-group {
+  border: none !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+}

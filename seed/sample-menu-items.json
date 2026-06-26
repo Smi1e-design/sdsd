@@ -1,0 +1,122 @@
+[
+  {
+    "restaurant_slug": "rohat-courtyard",
+    "menu_category": "Mains",
+    "name": "Oshi palov",
+    "description": "Rice with beef, carrots, chickpeas, and house spices.",
+    "portion_size": "450 g",
+    "price": 45,
+    "currency": "TJS",
+    "availability_status": "available",
+    "source_url": "seed://sample-restaurants/rohat-courtyard",
+    "last_checked_at": "2026-06-22T08:00:00Z"
+  },
+  {
+    "restaurant_slug": "rohat-courtyard",
+    "menu_category": "Drinks",
+    "name": "Green tea pot",
+    "description": "Classic local tea service for two.",
+    "portion_size": "600 ml",
+    "price": 18,
+    "currency": "TJS",
+    "availability_status": "available",
+    "source_url": "seed://sample-restaurants/rohat-courtyard",
+    "last_checked_at": "2026-06-22T08:00:00Z"
+  },
+  {
+    "restaurant_slug": "navruz-choyhona",
+    "menu_category": "Soups",
+    "name": "Mastoba",
+    "description": "Rice soup with beef and herbs.",
+    "portion_size": "350 g",
+    "price": 26,
+    "currency": "TJS",
+    "availability_status": "available",
+    "source_url": "seed://sample-restaurants/navruz-choyhona",
+    "last_checked_at": "2026-06-22T08:00:00Z"
+  },
+  {
+    "restaurant_slug": "navruz-choyhona",
+    "menu_category": "Bakery",
+    "name": "Sambusa",
+    "description": "Tandoor pastry with meat and onion filling.",
+    "portion_size": "1 piece",
+    "price": 12,
+    "currency": "TJS",
+    "availability_status": "available",
+    "source_url": "seed://sample-restaurants/navruz-choyhona",
+    "last_checked_at": "2026-06-22T08:00:00Z"
+  },
+  {
+    "restaurant_slug": "anatolia-grill",
+    "menu_category": "Grill",
+    "name": "Adana kebab",
+    "description": "Minced lamb skewer with lavash and onion salad.",
+    "portion_size": "320 g",
+    "price": 82,
+    "currency": "TJS",
+    "availability_status": "available",
+    "source_url": "seed://sample-restaurants/anatolia-grill",
+    "last_checked_at": "2026-06-22T08:00:00Z"
+  },
+  {
+    "restaurant_slug": "anatolia-grill",
+    "menu_category": "Desserts",
+    "name": "Baklava",
+    "description": "Pistachio filo pastry with honey syrup.",
+    "portion_size": "120 g",
+    "price": 28,
+    "currency": "TJS",
+    "availability_status": "available",
+    "source_url": "seed://sample-restaurants/anatolia-grill",
+    "last_checked_at": "2026-06-22T08:00:00Z"
+  },
+  {
+    "restaurant_slug": "roma-pasta-bar",
+    "menu_category": "Pizza",
+    "name": "Margherita pizza",
+    "description": "Tomato, mozzarella, basil, and olive oil.",
+    "portion_size": "30 cm",
+    "price": 58,
+    "currency": "TJS",
+    "availability_status": "available",
+    "source_url": "seed://sample-restaurants/roma-pasta-bar",
+    "last_checked_at": "2026-06-22T08:00:00Z"
+  },
+  {
+    "restaurant_slug": "roma-pasta-bar",
+    "menu_category": "Pasta",
+    "name": "Tagliatelle Alfredo",
+    "description": "Fresh pasta with parmesan cream sauce.",
+    "portion_size": "320 g",
+    "price": 63,
+    "currency": "TJS",
+    "availability_status": "available",
+    "source_url": "seed://sample-restaurants/roma-pasta-bar",
+    "last_checked_at": "2026-06-22T08:00:00Z"
+  },
+  {
+    "restaurant_slug": "sakura-roll-house",
+    "menu_category": "Sushi",
+    "name": "Philadelphia roll",
+    "description": "Salmon, cream cheese, cucumber, and rice.",
+    "portion_size": "8 pieces",
+    "price": 68,
+    "currency": "TJS",
+    "availability_status": "available",
+    "source_url": "seed://sample-restaurants/sakura-roll-house",
+    "last_checked_at": "2026-06-22T08:00:00Z"
+  },
+  {
+    "restaurant_slug": "sakura-roll-house",
+    "menu_category": "Soups",
+    "name": "Miso soup",
+    "description": "Soybean broth with tofu and wakame.",
+    "portion_size": "300 ml",
+    "price": 24,
+    "currency": "TJS",
+    "availability_status": "available",
+    "source_url": "seed://sample-restaurants/sakura-roll-house",
+    "last_checked_at": "2026-06-22T08:00:00Z"
+  }
+]

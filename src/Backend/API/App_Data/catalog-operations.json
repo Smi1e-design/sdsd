@@ -1,0 +1,254 @@
+[
+  {
+    "id": "a4fd358e-7292-42c6-b05d-4c2367da8a0f",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 1,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:53:29.581208+00:00"
+  },
+  {
+    "id": "d2e9e148-7735-432e-9ccd-086918f69ba6",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 1,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:54:08.312612+00:00"
+  },
+  {
+    "id": "29828e9f-aa19-4d9e-a971-935f7b4651a8",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 1,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:54:54.9152881+00:00"
+  },
+  {
+    "id": "3a0fcf80-785b-4c5d-8087-bab6babe2c69",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 1,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:54:54.9454043+00:00"
+  },
+  {
+    "id": "500e3f4b-0862-4135-bdc8-5eb65f2deba5",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 0,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:57:00.9619577+00:00"
+  },
+  {
+    "id": "174ee1b0-5160-4652-958a-78b69ecf1339",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 0,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:57:00.9911053+00:00"
+  },
+  {
+    "id": "bf733d9d-a273-474a-a1aa-ae75e99c4ec8",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 1,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:57:25.7681767+00:00"
+  },
+  {
+    "id": "e4c06ee1-e92e-4f63-a07f-0b87782db059",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 47,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:37.3612409+00:00"
+  },
+  {
+    "id": "8b493974-dd4b-4e76-9add-74afe37dc389",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:37.9018155+00:00"
+  },
+  {
+    "id": "c4b7de46-b41e-4e42-ac7f-9b8c502cebb9",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:38.5072413+00:00"
+  },
+  {
+    "id": "fea07dd6-273b-4a08-988a-99332197b034",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:39.0480478+00:00"
+  },
+  {
+    "id": "cf51fbdb-c540-4102-8908-bca8f3623cb2",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:39.5957672+00:00"
+  },
+  {
+    "id": "2bae9c81-2150-4cf1-8573-1891363875dd",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:40.1636353+00:00"
+  },
+  {
+    "id": "7f6b439c-62e9-4493-94d5-95b1ce6123b8",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:40.6860145+00:00"
+  },
+  {
+    "id": "49956f1f-5362-4fbe-bebd-78c50a29e23e",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:41.2283121+00:00"
+  },
+  {
+    "id": "9e5bd7e4-80c3-419f-88e5-594e2cdedb3d",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:41.7715042+00:00"
+  },
+  {
+    "id": "3e52005a-8344-43b3-af78-878775fdf712",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:42.3175136+00:00"
+  },
+  {
+    "id": "28ca9361-fbe7-483d-930f-de98fa345944",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:42.9135699+00:00"
+  },
+  {
+    "id": "f5600cd2-d57d-40e6-92a8-3c771e55c2a3",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:43.4804959+00:00"
+  },
+  {
+    "id": "03a921fc-cf9d-4bcb-b320-4ca50e5583ad",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:44.0216237+00:00"
+  },
+  {
+    "id": "6d24d023-54aa-42aa-8a89-10cf75b80783",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:44.5604188+00:00"
+  },
+  {
+    "id": "e0b5b685-7c2f-436f-b98e-b03be1f6a678",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:45.1317715+00:00"
+  },
+  {
+    "id": "50dbbdf4-1618-419f-aa39-77f47aed62a9",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:45.6664173+00:00"
+  },
+  {
+    "id": "27fb9557-d5f5-459c-b80f-40efabc1e6fe",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:46.262585+00:00"
+  },
+  {
+    "id": "1f02c57e-c611-40fb-bb2a-33dc7dec7c21",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:46.7997573+00:00"
+  },
+  {
+    "id": "d07bca12-df2d-4f88-95cd-1ee5196e190d",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:47.3719502+00:00"
+  },
+  {
+    "id": "465317a3-1c95-4000-a45d-de44ff59b396",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 50,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:47.9287918+00:00"
+  },
+  {
+    "id": "e37a41d9-03b6-4162-9625-4419fca1d48d",
+    "operationType": "import",
+    "status": "completed",
+    "message": "Restaurant JSON import completed.",
+    "restaurantsAffected": 22,
+    "menuItemsAffected": 0,
+    "createdAt": "2026-06-24T05:58:48.1925365+00:00"
+  }
+]

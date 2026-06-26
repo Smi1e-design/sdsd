@@ -1,0 +1,302 @@
+@page "/"
+@page "/dashboard"
+@page "/admin"
+@inject Maza.Admin.Services.CatalogApiClient Api
+@using Maza.Admin.Models
+@using Maza.Admin.Services
+@implements IDisposable
+
+<PageTitle>Dashboard</PageTitle>
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>Catalog command center</h1>
+        <p class="page-subtitle">Track Tajikistan restaurant coverage, menu completeness, review backlog, and the latest import or export activity.</p>
+    </div>
+</div>
+
+@if (_isLoading)
+{
+    <div class="hero-grid">
+        @for (var index = 0; index < 4; index++)
+        {
+            <section class="surface-card skeleton-card"></section>
+        }
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="state-card state-error">
+        <h2>Dashboard unavailable</h2>
+        <p>@_errorMessage</p>
+        <button class="btn btn-primary" @onclick="LoadAsync">Retry</button>
+    </div>
+}
+else if (_dashboard is not null)
+{
+    <div class="hero-grid hero-grid-tight">
+        <section class="surface-card hero-panel">
+            <p class="eyebrow">Coverage</p>
+            <h2>@_dashboard.CitiesCovered / @_dashboard.TargetCities cities covered</h2>
+            <p>@_dashboard.CategoriesCovered / @_dashboard.TargetCategories cuisine categories currently represented in the catalog.</p>
+            <div class="progress-block">
+                <div class="progress-label">
+                    <span>City coverage</span>
+                    <strong>@_dashboard.CoveragePercent%</strong>
+                </div>
+                <div class="progress-bar">
+                    <span style="width:@($"{_dashboard.CoveragePercent}%")"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="surface-card hero-panel hero-panel-accent">
+            <p class="eyebrow">Menu completion</p>
+            <h2>@_dashboard.RestaurantsWith100MenuItems restaurants reached the 100-item target</h2>
+            <p>Average menu density is @_dashboard.AverageMenuItemsPerRestaurant items per restaurant, with unverified items still routed to manual review.</p>
+            <div class="progress-block">
+                <div class="progress-label">
+                    <span>100-item coverage</span>
+                    <strong>@_dashboard.MenuCompletionPercent%</strong>
+                </div>
+                <div class="progress-bar progress-bar-light">
+                    <span style="width:@($"{_dashboard.MenuCompletionPercent}%")"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="surface-card metric-card">
+            <span>Total restaurants</span>
+            <strong>@_dashboard.TotalRestaurants</strong>
+            <p>Tracked across imported, draft, and verified records.</p>
+        </section>
+
+        <section class="surface-card metric-card">
+            <span>Total menus</span>
+            <strong>@_dashboard.TotalMenus</strong>
+            <p>Restaurants with at least one menu loaded from backend data.</p>
+        </section>
+    </div>
+
+    <div class="stats-grid stats-grid-rich">
+        <div class="surface-card stat-card">
+            <span>Restaurants without menu</span>
+            <strong>@_dashboard.RestaurantsWithoutMenu</strong>
+            <p>Live count from the backend database.</p>
+        </div>
+        <div class="surface-card stat-card">
+            <span>Active imports</span>
+            <strong>@_dashboard.ActiveImports</strong>
+            <p>Imports currently in progress.</p>
+        </div>
+        <div class="surface-card stat-card">
+            <span>Completed imports</span>
+            <strong>@_dashboard.CompletedImports</strong>
+            <p>Recent successful import operations.</p>
+        </div>
+        <div class="surface-card stat-card">
+            <span>Failed imports</span>
+            <strong>@_dashboard.FailedImports</strong>
+            <p>Recent failed import operations.</p>
+        </div>
+    </div>
+
+    <div class="hero-grid hero-grid-tight">
+        <section class="surface-card hero-panel">
+            <p class="eyebrow">Quick actions</p>
+            <h2>Move fast without losing quality</h2>
+            <p>Use the catalog, manual review, and import tools to keep the directory moving without guessing at data.</p>
+            <div class="button-row">
+                <a class="btn btn-primary" href="/venues">Open catalog</a>
+                <a class="btn btn-ghost" href="/moderation">Review queue</a>
+                <a class="btn btn-ghost" href="/import-export">Import / export</a>
+            </div>
+        </section>
+
+        <section class="surface-card hero-panel hero-panel-accent">
+            <p class="eyebrow">Live status</p>
+            <h2>@_dashboard.PendingReviews items waiting for manual review</h2>
+            <p>@_dashboard.VerifiedRestaurants verified restaurants and @_dashboard.RestaurantsWithSourceUrls source-backed entries are currently in circulation.</p>
+        </section>
+    </div>
+
+    <div class="surface-card">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Cities</p>
+                <h2>Live coverage cities</h2>
+            </div>
+        </div>
+        <div class="review-metrics">
+            @foreach (var city in _dashboard.Cities)
+            {
+                <span>@city</span>
+            }
+        </div>
+    </div>
+
+    <div class="stats-grid stats-grid-rich">
+        <div class="surface-card stat-card">
+            <span>Pending reviews</span>
+            <strong>@_dashboard.PendingReviews</strong>
+            <p>Restaurants with data quality issues or incomplete verification.</p>
+        </div>
+        <div class="surface-card stat-card">
+            <span>Verified restaurants</span>
+            <strong>@_dashboard.VerifiedRestaurants</strong>
+            <p>Records currently marked as verified.</p>
+        </div>
+        <div class="surface-card stat-card">
+            <span>Source-backed</span>
+            <strong>@_dashboard.SourceBackedPercent%</strong>
+            <p>@_dashboard.RestaurantsWithSourceUrls restaurants have source URLs on the restaurant record.</p>
+        </div>
+        <div class="surface-card stat-card">
+            <span>Draft restaurants</span>
+            <strong>@_dashboard.DraftRestaurants</strong>
+            <p>Records still being assembled before verification.</p>
+        </div>
+    </div>
+
+    <div class="admin-grid">
+        <section class="surface-card">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow">Operational status</p>
+                    <h2>Import and export health</h2>
+                </div>
+            </div>
+            <div class="split-metrics">
+                <div class="mini-panel">
+                    <span>Recent imports</span>
+                    @if (_dashboard.RecentImports.Count == 0)
+                    {
+                        <strong>No import history</strong>
+                        <p>Use the import page to ingest source-backed JSON batches.</p>
+                    }
+                    else
+                    {
+                        <strong>@_dashboard.RecentImports.Count imports</strong>
+                        <p>@_dashboard.RecentImports.First().Message</p>
+                        <small>@_dashboard.RecentImports.First().CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                    }
+                </div>
+                <div class="mini-panel">
+                    <span>Last export</span>
+                    @if (_dashboard.LastExport is null)
+                    {
+                        <strong>No export yet</strong>
+                        <p>JSON, CSV, and XLSX exports are available once the API is running.</p>
+                    }
+                    else
+                    {
+                        <strong>@StatusText(_dashboard.LastExport.Status)</strong>
+                        <p>@_dashboard.LastExport.Message</p>
+                        <small>@_dashboard.LastExport.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section class="surface-card">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow">Recent activity</p>
+                    <h2>Operation timeline</h2>
+                </div>
+            </div>
+            @if (_operations.Count == 0)
+            {
+                <div class="empty-inline">
+                    <p>No import, export, or scaffolding operations have been recorded yet.</p>
+                </div>
+            }
+            else
+            {
+                <div class="timeline">
+                    @foreach (var operation in _operations)
+                    {
+                        <article class="timeline-item">
+                            <div class="timeline-dot"></div>
+                            <div>
+                                <div class="timeline-topline">
+                                    <strong>@operation.OperationType</strong>
+                                    <span class="status-pill">@StatusText(operation.Status)</span>
+                                </div>
+                                <p>@operation.Message</p>
+                                <small>@operation.CreatedAt.ToString("yyyy-MM-dd HH:mm") · @operation.RestaurantsAffected restaurants · @operation.MenuItemsAffected menu items</small>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    private DashboardInsightsModel? _dashboard;
+    private List<OperationSnapshotModel> _operations = [];
+    private bool _isLoading = true;
+    private string? _errorMessage;
+    private CancellationTokenSource? _refreshCts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        _refreshCts = new CancellationTokenSource();
+        _ = RefreshLoopAsync(_refreshCts.Token);
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+
+        try
+        {
+            _dashboard = await Api.GetDashboardInsightsAsync();
+            _operations = await Api.GetOperationsAsync();
+        }
+        catch (Exception exception)
+        {
+            _errorMessage = exception is CatalogApiException apiException
+                ? $"Backend connection lost. Endpoint: {apiException.Endpoint}. Status: {(int)apiException.StatusCode}. RequestId: {apiException.RequestId ?? "n/a"}."
+                : exception is CatalogBackendUnavailableException unavailable
+                    ? unavailable.Message
+                    : $"Backend connection lost. {exception.Message}";
+            Console.Error.WriteLine(exception);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task RefreshLoopAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await InvokeAsync(LoadAsync);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    public void Dispose()
+    {
+        _refreshCts?.Cancel();
+        _refreshCts?.Dispose();
+    }
+
+    private static string StatusText(string value)
+        => string.IsNullOrWhiteSpace(value)
+            ? "Unknown"
+            : string.Join(" ", value.Split(['_', '-'], StringSplitOptions.RemoveEmptyEntries).Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
+}

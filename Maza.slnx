@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Admin/">
+    <Project Path="src/Admin/Maza.Admin.csproj" />
+  </Folder>
+  <Folder Name="/src/Backend/" />
+  <Folder Name="/src/Backend/API/">
+    <Project Path="src/Backend/API/Maza.API.csproj" />
+  </Folder>
+  <Folder Name="/src/Backend/Application/">
+    <Project Path="src/Backend/Application/Maza.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/Backend/Domain/">
+    <Project Path="src/Backend/Domain/Maza.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Backend/Infrastructure/">
+    <Project Path="src/Backend/Infrastructure/Maza.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/E2ETests/">
+    <Project Path="tests/E2ETests/Maza.E2ETests.csproj" />
+  </Folder>
+  <Folder Name="/tests/IntegrationTests/">
+    <Project Path="tests/IntegrationTests/Maza.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/UnitTests/">
+    <Project Path="tests/UnitTests/Maza.UnitTests.csproj" />
+  </Folder>
+</Solution>

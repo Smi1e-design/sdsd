@@ -1,0 +1,13 @@
+flowchart LR
+  FE[React PWA] --> Nginx
+  Admin[Blazor WASM Admin] --> Nginx
+  Nginx --> API[ASP.NET Core API]
+  API --> Pg[(PostgreSQL + PostGIS + pg_trgm)]
+  API --> Redis[(Redis Cache)]
+  API --> Rabbit[(RabbitMQ)]
+  API --> Hangfire[(Hangfire Jobs)]
+  API --> S3[(S3-Compatible Storage)]
+  API --> AI[Recommendation Pipeline]
+  Prom[Prometheus] --> API
+  Grafana --> Prom
+

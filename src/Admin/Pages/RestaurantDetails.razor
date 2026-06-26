@@ -1,0 +1,418 @@
+@page "/restaurants/{Id:guid}"
+@page "/catalog/restaurants/{Id:guid}"
+@page "/admin/restaurants/{Id:guid}"
+@inject NavigationManager Navigation
+@inject Maza.Admin.Services.CatalogApiClient Api
+@inject IJSRuntime JS
+@using Maza.Admin.Models
+@using Maza.Admin.Services
+@using Microsoft.JSInterop
+
+<PageTitle>Restaurant Details</PageTitle>
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Restaurant details</p>
+        <h1>@(_restaurant?.Name ?? "Restaurant")</h1>
+        <p class="page-subtitle">Manage core metadata, coverage fields, contact links, and review status for a single restaurant.</p>
+    </div>
+    <div class="button-row">
+        <button class="btn btn-ghost" @onclick="BackToCatalog">Back to catalog</button>
+        <button class="btn btn-primary" @onclick="OpenMenu">Open menu management</button>
+    </div>
+</div>
+
+@if (_isLoading)
+{
+    <div class="surface-card skeleton-card skeleton-detail"></div>
+}
+else if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="state-card state-error">
+        <h2>Restaurant details unavailable</h2>
+        <p>@_errorMessage</p>
+        <button class="btn btn-primary" @onclick="LoadAsync">Retry</button>
+    </div>
+}
+else if (_restaurant is null)
+{
+    <div class="state-card state-empty">
+        <h2>Restaurant not found</h2>
+        <p>The record may have been deleted or the API is unavailable.</p>
+    </div>
+}
+else
+{
+    @if (!string.IsNullOrWhiteSpace(_statusMessage))
+    {
+        <div class="state-inline state-success">@_statusMessage</div>
+    }
+
+    <div class="surface-card" style="margin-bottom: 1.5rem;">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Location</p>
+                <h2>Map and route</h2>
+            </div>
+            <div class="button-row">
+                <button class="btn btn-primary" @onclick="BuildRouteAsync" disabled="@_buildingRoute">Build Route</button>
+                @if (_route is not null)
+                {
+                    <a class="btn btn-ghost" href="@_route.GoogleMapsUrl" target="_blank" rel="noopener noreferrer">Google Maps</a>
+                    <a class="btn btn-ghost" href="@_route.AppleMapsUrl" target="_blank" rel="noopener noreferrer">Apple Maps</a>
+                    <a class="btn btn-ghost" href="@_route.YandexMapsUrl" target="_blank" rel="noopener noreferrer">Yandex Maps</a>
+                }
+            </div>
+        </div>
+
+        @if (_restaurant is not null)
+        {
+            <div class="stats-grid stats-grid-rich">
+                <div class="stat-card surface-subcard">
+                    <span>Latitude</span>
+                    <strong>@_restaurant.Coordinates.Latitude</strong>
+                </div>
+                <div class="stat-card surface-subcard">
+                    <span>Longitude</span>
+                    <strong>@_restaurant.Coordinates.Longitude</strong>
+                </div>
+                <div class="stat-card surface-subcard">
+                    <span>Address</span>
+                    <strong>@_restaurant.Address</strong>
+                </div>
+                <div class="stat-card surface-subcard">
+                    <span>Route status</span>
+                    <strong>@(_route is null ? "Ready" : "Built")</strong>
+                </div>
+            </div>
+
+            <div class="map-embed">
+                <iframe
+                    title="Restaurant location"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    src="@MapEmbedUrl(_restaurant.Coordinates.Latitude, _restaurant.Coordinates.Longitude)">
+                </iframe>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(_routeError))
+            {
+                <div class="state-inline state-error">@_routeError</div>
+            }
+        }
+    </div>
+
+    <div class="admin-grid">
+        <section class="surface-card">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow">Metadata</p>
+                    <h2>Edit restaurant</h2>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <label>
+                    <span>Name</span>
+                    <input @bind="_form.Name" />
+                </label>
+                <label>
+                    <span>Slug</span>
+                    <input @bind="_form.Slug" />
+                </label>
+                <label>
+                    <span>Category</span>
+                    <select @bind="_form.CuisineCategory">
+                        @foreach (var category in _meta.Categories)
+                        {
+                            <option value="@category">@category</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>City</span>
+                    <select @bind="_form.City">
+                        @foreach (var city in _meta.Cities)
+                        {
+                            <option value="@city">@city</option>
+                        }
+                    </select>
+                </label>
+                <label class="field-span-2">
+                    <span>Address</span>
+                    <input @bind="_form.Address" />
+                </label>
+                <label>
+                    <span>District</span>
+                    <input @bind="_form.District" />
+                </label>
+                <label>
+                    <span>Phone</span>
+                    <input @bind="_form.Phone" />
+                </label>
+                <label>
+                    <span>WhatsApp</span>
+                    <input @bind="_form.WhatsApp" />
+                </label>
+                <label>
+                    <span>Telegram</span>
+                    <input @bind="_form.Telegram" />
+                </label>
+                <label>
+                    <span>Instagram</span>
+                    <input @bind="_form.InstagramUrl" />
+                </label>
+                <label>
+                    <span>Website</span>
+                    <input @bind="_form.WebsiteUrl" />
+                </label>
+                <label class="field-span-2">
+                    <span>Google Maps URL</span>
+                    <input @bind="_form.GoogleMapsUrl" />
+                </label>
+                <label>
+                    <span>Opening hours</span>
+                    <input @bind="_form.OpeningHours" />
+                </label>
+                <label>
+                    <span>Rating</span>
+                    <input type="number" step="0.1" @bind="_form.Rating" />
+                </label>
+                <label>
+                    <span>Reviews</span>
+                    <input type="number" @bind="_form.ReviewsCount" />
+                </label>
+                <label>
+                    <span>Latitude</span>
+                    <input type="number" step="0.000001" @bind="_form.Latitude" />
+                </label>
+                <label>
+                    <span>Longitude</span>
+                    <input type="number" step="0.000001" @bind="_form.Longitude" />
+                </label>
+                <label>
+                    <span>Status</span>
+                    <select @bind="_form.DataStatus">
+                        @foreach (var status in _meta.DataStatuses)
+                        {
+                            <option value="@status">@status</option>
+                        }
+                    </select>
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" @bind="_form.HasDelivery" />
+                    <span>Delivery</span>
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" @bind="_form.HasPickup" />
+                    <span>Pickup</span>
+                </label>
+                <label class="field-span-2">
+                    <span>Source URLs, comma separated</span>
+                    <input @bind="_sourceUrlsText" />
+                </label>
+            </div>
+
+            <div class="button-row">
+                <button class="btn btn-primary" @onclick="SaveAsync">Save changes</button>
+            </div>
+        </section>
+
+        <section class="surface-card">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow">Health</p>
+                    <h2>Quality snapshot</h2>
+                </div>
+            </div>
+            <div class="stats-stack">
+                <div class="mini-panel">
+                    <span>Menu items</span>
+                    <strong>@(_restaurant?.Menu.Count ?? 0)</strong>
+                    <p>@((_restaurant?.Menu.Count ?? 0) >= 100 ? "Target reached" : "Below 100-item target")</p>
+                </div>
+                <div class="mini-panel">
+                    <span>Review status</span>
+                    <strong>@FormatStatus(_restaurant?.DataStatus ?? string.Empty)</strong>
+                            <p>Last checked @(_restaurant?.LastCheckedAt.ToString("yyyy-MM-dd HH:mm") ?? string.Empty)</p>
+                </div>
+                <div class="mini-panel">
+                    <span>Source URLs</span>
+                    <strong>@(_restaurant?.SourceUrls.Count ?? 0)</strong>
+                    <p>Restaurant-level source references attached.</p>
+                </div>
+                <div class="mini-panel">
+                    <span>Menu quality</span>
+                    <strong>@(_restaurant?.Menu.Count(item => item.Price.HasValue) ?? 0)</strong>
+                    <p>Items currently have visible prices in the catalog.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private CatalogMetaModel _meta = new();
+    private CatalogRestaurantDetailsModel? _restaurant;
+    private AdminRestaurantRouteModel? _route;
+    private RestaurantUpsertRequest _form = new();
+    private string _sourceUrlsText = string.Empty;
+    private bool _isLoading = true;
+    private bool _buildingRoute;
+    private string? _errorMessage;
+    private string? _statusMessage;
+    private string? _routeError;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+        _routeError = null;
+
+        try
+        {
+            _meta = await Api.GetMetaAsync();
+            _restaurant = await Api.GetRestaurantAsync(Id);
+            _route = null;
+
+            if (_restaurant is not null)
+            {
+                _form = new RestaurantUpsertRequest
+                {
+                    Name = _restaurant.Name,
+                    Slug = _restaurant.Slug,
+                    VenueType = _restaurant.VenueType,
+                    CuisineCategory = _restaurant.CuisineCategory,
+                    City = _restaurant.City,
+                    Address = _restaurant.Address,
+                    District = _restaurant.District,
+                    Phone = _restaurant.Phone,
+                    WhatsApp = _restaurant.WhatsApp,
+                    Telegram = _restaurant.Telegram,
+                    InstagramUrl = _restaurant.InstagramUrl,
+                    WebsiteUrl = _restaurant.WebsiteUrl,
+                    GoogleMapsUrl = _restaurant.GoogleMapsUrl,
+                    Rating = _restaurant.Rating,
+                    ReviewsCount = _restaurant.ReviewsCount,
+                    OpeningHours = _restaurant.OpeningHours,
+                    HasDelivery = _restaurant.HasDelivery,
+                    HasPickup = _restaurant.HasPickup,
+                    ImageUrl = _restaurant.ImageUrl,
+                    Latitude = _restaurant.Coordinates.Latitude,
+                    Longitude = _restaurant.Coordinates.Longitude,
+                    DataStatus = _restaurant.DataStatus,
+                    SourceQuality = _restaurant.SourceQuality,
+                    ReviewNeeded = _restaurant.ReviewNeeded,
+                    MoodTags = _restaurant.MoodTags,
+                    MenuCategoryHints = _restaurant.MenuCategoryHints,
+                    LastCheckedAt = _restaurant.LastCheckedAt,
+                    SourceUrls = _restaurant.SourceUrls
+                };
+                _sourceUrlsText = string.Join(", ", _restaurant.SourceUrls);
+            }
+        }
+        catch (Exception exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task BuildRouteAsync()
+    {
+        if (_restaurant is null || _buildingRoute)
+        {
+            return;
+        }
+
+        _buildingRoute = true;
+        _routeError = null;
+
+        try
+        {
+            var origin = await TryGetCurrentPositionAsync();
+            _route = await Api.GetRestaurantRouteAsync(
+                _restaurant.Id,
+                origin?.Latitude,
+                origin?.Longitude);
+
+            if (_route is not null)
+            {
+                Navigation.NavigateTo(_route.GoogleMapsUrl, forceLoad: true);
+            }
+        }
+        catch (Exception exception)
+        {
+            _routeError = exception is CatalogApiException apiException
+                ? $"Backend connection lost. Endpoint: {apiException.Endpoint}. Status: {(int)apiException.StatusCode}. RequestId: {apiException.RequestId ?? "n/a"}."
+                : exception is CatalogBackendUnavailableException unavailable
+                    ? unavailable.Message
+                    : exception.Message;
+        }
+        finally
+        {
+            _buildingRoute = false;
+        }
+    }
+
+    private async Task<CurrentPositionModel?> TryGetCurrentPositionAsync()
+    {
+        try
+        {
+            return await JS.InvokeAsync<CurrentPositionModel>("mazaRoutes.getCurrentPosition");
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_restaurant is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _form.SourceUrls = _sourceUrlsText
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList();
+
+            var updated = await Api.UpdateRestaurantAsync(_restaurant.Id, _form);
+            _statusMessage = updated is null ? "Save failed." : $"Saved {updated.Name}.";
+            await LoadAsync();
+        }
+        catch (Exception exception)
+        {
+            _statusMessage = $"Save failed: {exception.Message}";
+        }
+    }
+
+    private void OpenMenu() => Navigation.NavigateTo($"/restaurants/{Id}/menu");
+
+    private void BackToCatalog() => Navigation.NavigateTo("/catalog");
+
+    private static string FormatStatus(string status)
+        => string.Join(" ", status.Split(['_', '-'], StringSplitOptions.RemoveEmptyEntries).Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
+
+    private static string MapEmbedUrl(decimal latitude, decimal longitude)
+        => $"https://www.google.com/maps?q={latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)},{longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}&z=16&output=embed";
+
+    private sealed class CurrentPositionModel
+    {
+        public decimal Latitude { get; set; }
+        public decimal Longitude { get; set; }
+    }
+}

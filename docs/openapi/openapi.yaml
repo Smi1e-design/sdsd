@@ -1,0 +1,81 @@
+openapi: 3.0.3
+info:
+  title: Maza API
+  version: v1
+servers:
+  - url: http://localhost:8080/api/v1
+paths:
+  /auth/otp/request:
+    post:
+      summary: Request OTP
+      requestBody:
+        required: true
+      responses:
+        "200":
+          description: OTP challenge created
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token
+      responses:
+        "200":
+          description: New access and refresh tokens
+  /venues:
+    get:
+      summary: Search venues
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+        - in: query
+          name: halalOnly
+          schema:
+            type: boolean
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paged venues response
+  /venues/{slug}:
+    get:
+      summary: Get venue details
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Venue details
+  /bookings:
+    post:
+      summary: Create table booking
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Booking created
+  /reviews:
+    post:
+      summary: Create review
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Review created
+  /assistant/suggest:
+    post:
+      summary: Suggest 3 venues without hallucinating
+      responses:
+        "200":
+          description: Recommendation response
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+

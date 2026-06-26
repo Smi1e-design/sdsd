@@ -1,0 +1,29 @@
+erDiagram
+  USERS ||--o{ USER_ROLES : has
+  ROLES ||--o{ USER_ROLES : grants
+  USERS ||--o{ USER_AUTH_METHODS : links
+  USERS ||--o{ REFRESH_TOKENS : owns
+  USERS ||--|| USER_PREFERENCES : configures
+  CITIES ||--o{ DISTRICTS : contains
+  VENUE_CATEGORIES ||--o{ VENUES : classifies
+  DISTRICTS ||--o{ VENUES : locates
+  VENUES ||--o{ VENUE_CUISINES : maps
+  CUISINES ||--o{ VENUE_CUISINES : tags
+  VENUES ||--o{ VENUE_FEATURES : maps
+  FEATURES ||--o{ VENUE_FEATURES : tags
+  VENUES ||--o{ MENU_CATEGORIES : groups
+  MENU_CATEGORIES ||--o{ MENU_ITEMS : contains
+  VENUES ||--o{ REVIEWS : receives
+  USERS ||--o{ REVIEWS : writes
+  VENUES ||--o{ BOOKINGS : receives
+  USERS ||--o{ BOOKINGS : creates
+  VENUES ||--o{ ORDERS : fulfills
+  USERS ||--o{ ORDERS : places
+  USERS ||--o{ FAVORITES : saves
+  VENUES ||--o{ FAVORITES : liked
+  USERS ||--o{ COLLECTIONS : authors
+  COLLECTIONS ||--o{ COLLECTION_ITEMS : includes
+  VOTING_ROOMS ||--o{ VOTING_CANDIDATES : offers
+  VOTING_CANDIDATES ||--o{ VOTES : receives
+  USERS ||--o{ PAYMENTS : makes
+

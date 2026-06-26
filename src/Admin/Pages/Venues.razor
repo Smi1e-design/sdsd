@@ -1,0 +1,340 @@
+@page "/venues"
+@page "/catalog"
+@page "/admin/catalog"
+@inject NavigationManager Navigation
+@inject Maza.Admin.Services.CatalogApiClient Api
+@using Maza.Admin.Models
+
+<PageTitle>Catalog</PageTitle>
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Catalog</p>
+        <h1>Restaurants directory</h1>
+        <p class="page-subtitle">Filter the restaurant catalog, inspect coverage gaps, and create new entries without leaving the admin console.</p>
+    </div>
+</div>
+
+<div class="stats-grid stats-grid-rich">
+    <div class="surface-card stat-card">
+        <span>Filtered results</span>
+        <strong>@_restaurants.Count</strong>
+        <p>Matches currently shown in the directory.</p>
+    </div>
+    <div class="surface-card stat-card">
+        <span>Known cities</span>
+        <strong>@_meta.Cities.Count</strong>
+        <p>City taxonomy available in the admin console.</p>
+    </div>
+    <div class="surface-card stat-card">
+        <span>Known categories</span>
+        <strong>@_meta.Categories.Count</strong>
+        <p>Visible only when backed by real venues.</p>
+    </div>
+    <div class="surface-card stat-card">
+        <span>Review states</span>
+        <strong>@_meta.DataStatuses.Count</strong>
+        <p>States used for manual review and draft workflows.</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(_statusMessage))
+{
+    <div class="state-inline state-success">@_statusMessage</div>
+}
+
+<div class="admin-grid">
+    <section class="surface-card">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Filters</p>
+                <h2>Search the catalog</h2>
+            </div>
+            <button class="btn btn-primary" @onclick="LoadAsync">Refresh</button>
+        </div>
+
+        <div class="form-grid compact-grid">
+            <label>
+                <span>Search</span>
+                <input @bind="_query" placeholder="Restaurant, phone, address, dish" />
+            </label>
+            <label>
+                <span>City</span>
+                <select @bind="_city">
+                    <option value="">All cities</option>
+                    @foreach (var city in _meta.Cities)
+                    {
+                        <option value="@city">@city</option>
+                    }
+                </select>
+            </label>
+            <label>
+                <span>Category</span>
+                <select @bind="_category">
+                    <option value="">All categories</option>
+                    @foreach (var category in _meta.Categories)
+                    {
+                        <option value="@category">@category</option>
+                    }
+                </select>
+            </label>
+            <label>
+                <span>Status</span>
+                <select @bind="_dataStatus">
+                    <option value="">All statuses</option>
+                    @foreach (var status in _meta.DataStatuses)
+                    {
+                        <option value="@status">@status</option>
+                    }
+                </select>
+            </label>
+        </div>
+
+        <div class="button-row">
+            <button class="btn btn-primary" @onclick="LoadAsync">Apply filters</button>
+            <button class="btn btn-ghost" @onclick="ResetFilters">Clear</button>
+        </div>
+    </section>
+
+    <section class="surface-card">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Quick create</p>
+                <h2>New restaurant</h2>
+            </div>
+        </div>
+
+        <div class="form-grid compact-grid">
+            <label>
+                <span>Name</span>
+                <input @bind="_createForm.Name" />
+            </label>
+            <label>
+                <span>Category</span>
+                <select @bind="_createForm.CuisineCategory">
+                    @foreach (var category in _meta.Categories)
+                    {
+                        <option value="@category">@category</option>
+                    }
+                </select>
+            </label>
+            <label>
+                <span>City</span>
+                <select @bind="_createForm.City">
+                    @foreach (var city in _meta.Cities)
+                    {
+                        <option value="@city">@city</option>
+                    }
+                </select>
+            </label>
+            <label class="field-span-2">
+                <span>Address</span>
+                <input @bind="_createForm.Address" />
+            </label>
+            <label>
+                <span>Phone</span>
+                <input @bind="_createForm.Phone" />
+            </label>
+            <label>
+                <span>Status</span>
+                <select @bind="_createForm.DataStatus">
+                    @foreach (var status in _meta.DataStatuses)
+                    {
+                        <option value="@status">@status</option>
+                    }
+                </select>
+            </label>
+        </div>
+
+        <div class="button-row">
+            <button class="btn btn-primary" @onclick="CreateRestaurantAsync">Create</button>
+        </div>
+    </section>
+</div>
+
+@if (_isLoading)
+{
+    <div class="surface-card table-shell">
+        <div class="skeleton-card skeleton-table"></div>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="state-card state-error">
+        <h2>Catalog could not be loaded</h2>
+        <p>@_errorMessage</p>
+        <button class="btn btn-primary" @onclick="LoadAsync">Retry</button>
+    </div>
+}
+else if (_restaurants.Count == 0)
+{
+    <div class="state-card state-empty">
+        <h2>No restaurants found</h2>
+        <p>Try another filter combination or create the first restaurant for this segment.</p>
+    </div>
+}
+else
+{
+    <div class="surface-card table-shell">
+        <div class="table-toolbar">
+            <div>
+                <p class="eyebrow">Results</p>
+                <h2>@_restaurants.Count restaurants</h2>
+            </div>
+            <p class="text-muted">Coverage expands when imports add source-backed restaurants for missing cities and cuisines.</p>
+        </div>
+
+        <table class="admin-table admin-table-rich">
+            <thead>
+                <tr>
+                    <th>Restaurant</th>
+                    <th>City</th>
+                    <th>Category</th>
+                    <th>Menu</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var restaurant in _restaurants)
+                {
+                    <tr>
+                        <td>
+                            <div class="table-title">@restaurant.Name</div>
+                            <small>@restaurant.Address</small>
+                        </td>
+                        <td>@restaurant.City</td>
+                        <td>@restaurant.CuisineCategory</td>
+                        <td>
+                            @if (restaurant.PriceFrom.HasValue && restaurant.PriceTo.HasValue)
+                            {
+                                <span>@restaurant.PriceFrom.Value.ToString("0") - @restaurant.PriceTo.Value.ToString("0") TJS</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Needs review</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="@StatusClass(restaurant.DataStatus)">@FormatStatus(restaurant.DataStatus)</span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-link admin-link" @onclick="() => OpenDetails(restaurant.Id)">Details</button>
+                                <button class="btn btn-link admin-link" @onclick="() => OpenMenu(restaurant.Id)">Menu</button>
+                                <button class="btn btn-link admin-link danger" @onclick="() => DeleteRestaurantAsync(restaurant.Id)">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private CatalogMetaModel _meta = new();
+    private List<CatalogRestaurantSummaryModel> _restaurants = [];
+    private RestaurantUpsertRequest _createForm = new();
+    private string _query = string.Empty;
+    private string _city = string.Empty;
+    private string _category = string.Empty;
+    private string _dataStatus = string.Empty;
+    private bool _isLoading = true;
+    private string? _errorMessage;
+    private string? _statusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _meta = await Api.GetMetaAsync();
+        ResetCreateForm();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+
+        try
+        {
+            _restaurants = (await Api.GetRestaurantsAsync(_query, _city, _category, _dataStatus)).Items
+                .OrderByDescending(item => item.LastCheckedAt)
+                .ThenBy(item => item.Name)
+                .ToList();
+        }
+        catch (Exception exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void ResetFilters()
+    {
+        _query = string.Empty;
+        _city = string.Empty;
+        _category = string.Empty;
+        _dataStatus = string.Empty;
+        _ = LoadAsync();
+    }
+
+    private async Task CreateRestaurantAsync()
+    {
+        try
+        {
+            var created = await Api.CreateRestaurantAsync(_createForm);
+            _statusMessage = created is null ? "Restaurant creation failed." : $"Created {created.Name}.";
+            ResetCreateForm();
+            await LoadAsync();
+
+            if (created is not null)
+            {
+                Navigation.NavigateTo($"/restaurants/{created.Id}");
+            }
+        }
+        catch (Exception exception)
+        {
+            _statusMessage = $"Create failed: {exception.Message}";
+        }
+    }
+
+    private async Task DeleteRestaurantAsync(Guid id)
+    {
+        try
+        {
+            await Api.DeleteRestaurantAsync(id);
+            _statusMessage = "Restaurant deleted.";
+            await LoadAsync();
+        }
+        catch (Exception exception)
+        {
+            _statusMessage = $"Delete failed: {exception.Message}";
+        }
+    }
+
+    private void ResetCreateForm()
+    {
+        _createForm = new RestaurantUpsertRequest
+        {
+            VenueType = _meta.VenueTypes.FirstOrDefault() ?? "restaurant",
+            CuisineCategory = _meta.Categories.FirstOrDefault() ?? string.Empty,
+            City = _meta.Cities.FirstOrDefault() ?? string.Empty,
+            DataStatus = _meta.DataStatuses.FirstOrDefault() ?? "draft",
+            SourceQuality = _meta.SourceQualities.FirstOrDefault() ?? "partial",
+            ReviewNeeded = true
+        };
+    }
+
+    private void OpenDetails(Guid id) => Navigation.NavigateTo($"/restaurants/{id}");
+
+    private void OpenMenu(Guid id) => Navigation.NavigateTo($"/restaurants/{id}/menu");
+
+    private static string StatusClass(string status) => $"status-pill status-{status.ToLowerInvariant().Replace('_', '-')}";
+
+    private static string FormatStatus(string status)
+        => string.Join(" ", status.Split(['_', '-'], StringSplitOptions.RemoveEmptyEntries).Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
+}

@@ -1,0 +1,132 @@
+@page "/moderation"
+@page "/manual-review"
+@inject NavigationManager Navigation
+@inject Maza.Admin.Services.CatalogApiClient Api
+@using Maza.Admin.Models
+
+<PageTitle>Manual Review</PageTitle>
+
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Manual review</p>
+        <h1>Quality assurance queue</h1>
+        <p class="page-subtitle">Review restaurants with missing prices, weak sourcing, low-confidence menu scaffolds, or incomplete 100-item coverage.</p>
+    </div>
+</div>
+
+@if (_isLoading)
+{
+    <div class="surface-card skeleton-card skeleton-detail"></div>
+}
+else if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="state-card state-error">
+        <h2>Review queue unavailable</h2>
+        <p>@_errorMessage</p>
+        <button class="btn btn-primary" @onclick="LoadAsync">Retry</button>
+    </div>
+}
+else if (_queue.Items.Count == 0)
+{
+    <div class="state-card state-empty">
+        <h2>Queue is clear</h2>
+        <p>No restaurants are currently flagged for manual review.</p>
+    </div>
+}
+else
+{
+    <div class="stats-grid stats-grid-rich">
+        <div class="surface-card stat-card">
+            <span>Pending restaurants</span>
+            <strong>@_queue.Total</strong>
+        </div>
+        <div class="surface-card stat-card">
+            <span>Missing price flags</span>
+            <strong>@_queue.Items.Sum(item => item.MissingPricesCount)</strong>
+        </div>
+        <div class="surface-card stat-card">
+            <span>Missing source flags</span>
+            <strong>@_queue.Items.Sum(item => item.MissingSourcesCount)</strong>
+        </div>
+        <div class="surface-card stat-card">
+            <span>Low confidence flags</span>
+            <strong>@_queue.Items.Sum(item => item.LowConfidenceCount)</strong>
+        </div>
+    </div>
+
+    <div class="review-grid">
+        @foreach (var item in _queue.Items)
+        {
+            <section class="surface-card review-card">
+                <div class="review-card-head">
+                    <div>
+                        <p class="eyebrow">@item.City</p>
+                        <h2>@item.RestaurantName</h2>
+                        <p>@item.CuisineCategory</p>
+                    </div>
+                    <span class="@StatusClass(item.DataStatus)">@FormatStatus(item.DataStatus)</span>
+                </div>
+
+                <div class="review-metrics">
+                    <span>@item.MenuItemsCount menu items</span>
+                    <span>@item.MissingPricesCount missing prices</span>
+                    <span>@item.MissingSourcesCount missing sources</span>
+                    <span>@item.LowConfidenceCount low confidence</span>
+                </div>
+
+                <div class="issue-pills">
+                    @foreach (var issue in item.Issues)
+                    {
+                        <span>@issue</span>
+                    }
+                </div>
+
+                <small>Last checked @item.LastCheckedAt.ToString("yyyy-MM-dd HH:mm")</small>
+
+                <div class="button-row">
+                    <button class="btn btn-primary" @onclick="() => OpenDetails(item.RestaurantId)">Open details</button>
+                    <button class="btn btn-ghost" @onclick="() => OpenMenu(item.RestaurantId)">Open menu</button>
+                </div>
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private ReviewQueueResponseModel _queue = new();
+    private bool _isLoading = true;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+
+        try
+        {
+            _queue = await Api.GetReviewQueueAsync();
+        }
+        catch (Exception exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void OpenDetails(Guid restaurantId) => Navigation.NavigateTo($"/restaurants/{restaurantId}");
+
+    private void OpenMenu(Guid restaurantId) => Navigation.NavigateTo($"/restaurants/{restaurantId}/menu");
+
+    private static string StatusClass(string status) => $"status-pill status-{status.ToLowerInvariant().Replace('_', '-')}";
+
+    private static string FormatStatus(string status)
+        => string.Join(" ", status.Split(['_', '-'], StringSplitOptions.RemoveEmptyEntries).Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
+}
